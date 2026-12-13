@@ -39,6 +39,7 @@ public sealed class MenuButton
         Spritesheet borderSheet = SpriteManager.GetSprite("BorderSheet");
         _borderTexture = borderSheet.texture;
         _borderSource = borderSheet[3, 0]; // fourth column, top row
+        _previousLeftButton = Mouse.GetState().LeftButton;
     }
 
     public MenuButton(
@@ -56,6 +57,7 @@ public sealed class MenuButton
         Spritesheet borderSheet = SpriteManager.GetSprite("BorderSheet");
         _borderTexture = borderSheet.texture;
         _borderSource = borderSheet[3, 0]; // fourth column, top row
+        _previousLeftButton = Mouse.GetState().LeftButton;
     }
 
     public void Update()

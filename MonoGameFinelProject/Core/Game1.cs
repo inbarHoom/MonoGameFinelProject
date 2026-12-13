@@ -1,9 +1,10 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using System.Windows.Forms;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using System;
-using System.Collections.Generic;
-using System.Windows.Forms;
+using MonoGameFinelProject.Screens;
 using ButtonState = Microsoft.Xna.Framework.Input.ButtonState;
 using Keys = Microsoft.Xna.Framework.Input.Keys;
 
@@ -22,6 +23,7 @@ public class Game1 : Game
     
     private readonly ScreenManager _screenManager = new();
     private GameScreen _currentScreen = GameScreen.MainMenu;
+    private GameScreen _pauseReturnScreen;
     private GameScreen _settingsReturnScreen;
     private KeyboardState _previousKeyboardState;
     
@@ -474,25 +476,22 @@ public class Game1 : Game
            new Rectangle(820, 420, 280, 80),
            "Resume",
            dungeonFont,
-           () => _currentScreen = GameScreen.Playing,
+           () => _currentScreen = _pauseReturnScreen,
            2f);
        
        _settingsButton = new MenuButton(
            new Rectangle(820, 520, 280, 80),
            "Settings",
            dungeonFont,
-           () =>  {
-               _settingsReturnScreen = GameScreen.Paused;
-               _currentScreen = GameScreen.Settings;
-               _waitForMouseReleaseBeforeSliders = true;
-           },
+           () =>  _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont))
+           ,
            2f);
        
        _mainMenuButton = new MenuButton(
            new Rectangle(820, 620, 280, 80),
            "Main Menu",
            dungeonFont,
-           () =>     _currentScreen = GameScreen.MainMenu,
+           () =>   ReturnToMainMenu(),
            2f);
 
        _quitButton = new MenuButton(
@@ -512,14 +511,12 @@ public class Game1 : Game
        _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont, 
            onPlay: () =>
            {
-               _currentScreen = GameScreen.Playing;
-               _screenManager.ChangeScreen(new LobbyScreen());
+               _currentScreen = GameScreen.Lobby;
+               _screenManager.ChangeScreen(new LobbyScreen(dungeonFont));
            },
            onSettings: () =>
            {
-               _settingsReturnScreen = GameScreen.MainMenu;
-               _currentScreen = GameScreen.Settings;
-               _waitForMouseReleaseBeforeSliders = true;
+               _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont));
            },
            onQuit: () => Exit()));
     }
@@ -540,10 +537,17 @@ public class Game1 : Game
      
         if (escapePressed)
         {
-            if (_currentScreen == GameScreen.Playing)
-                _currentScreen = GameScreen.Paused;
-            else if (_currentScreen == GameScreen.Paused)
-                _currentScreen = GameScreen.Playing;
+            if ( _currentScreen == GameScreen.Lobby)
+            {
+                if (!_screenManager.PopOverlay())
+                {
+                    _screenManager.PushOverlay(new PauseScreen(
+                        _screenManager,
+                        dungeonFont,
+                        onSettings: () => _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont)),
+                        ReturnToMainMenu));
+                }
+            }
             else if (_currentScreen == GameScreen.Settings)
             {
                 _currentScreen = _settingsReturnScreen;
@@ -598,7 +602,6 @@ public class Game1 : Game
         bool showingGameplay =
             _currentScreen == GameScreen.Playing ||
             _currentScreen == GameScreen.Paused || 
-            _currentScreen == GameScreen.Lobby ||
             (_currentScreen == GameScreen.Settings &&
              _settingsReturnScreen == GameScreen.Paused);
 
@@ -675,11 +678,24 @@ public class Game1 : Game
         SceneManager.Add(sprite);
     }
     
-    private static T SpawnEnemy<T>(
-        LevelSection section,
-        float worldX,
-        SpriteEffects effects = SpriteEffects.FlipHorizontally)
-        where T : Enemy, new()
+    private void ReturnToMainMenu()
+    {
+        _currentScreen = GameScreen.MainMenu;
+
+        _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont,
+            onPlay: () =>
+            {
+                _currentScreen = GameScreen.Lobby;
+                _screenManager.ChangeScreen(new LobbyScreen(dungeonFont));
+            },
+            onSettings: () =>
+            {
+                _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont));
+            },
+            onQuit: () => Exit()));
+    }
+    
+    private static T SpawnEnemy<T>(LevelSection section, float worldX, SpriteEffects effects = SpriteEffects.FlipHorizontally) where T : Enemy, new()
     {
         var enemy = SceneManager.Create<T>();
         float enemyWidth =
