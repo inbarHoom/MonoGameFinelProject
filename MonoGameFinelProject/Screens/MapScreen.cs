@@ -6,6 +6,35 @@ namespace MonoGameFinelProject.Screens;
 
 public class MapScreen : IGameScreen
 {
+    private readonly CampaignProgress _campaignProgress;
+    private readonly SpriteFont _font;
+    
+    private readonly LevelPartId[] _parts =
+    {
+        LevelPartId.Part1A,
+        LevelPartId.Part1B,
+        LevelPartId.Part2A,
+        LevelPartId.Part2B,
+        LevelPartId.Part3A,
+        LevelPartId.Part3B
+    };
+    
+    private readonly Vector2[] _partPositions =
+    {
+        new(0.05f, 0.40f),
+        new(0.27f, 0.83f),
+        new(0.30f, 0.45f),
+        new(0.35f, 0.10f),
+        new(0.60f, 0.85f),
+        new(0.85f, 0.70f)
+    };
+    
+    public MapScreen(CampaignProgress campaignProgress, SpriteFont font)
+    {
+        _campaignProgress = campaignProgress;
+        _font = font;
+    }
+    
     public void Enter() { }
 
     public void Update(GameTime gameTime) { }
@@ -22,8 +51,8 @@ public class MapScreen : IGameScreen
         // MapAppear10 is the fully opened scroll frame.
         Texture2D scroll = SpriteManager.GetSprite("MapAppear10").texture;
 
-        float maxWidth = Game1.ScreenSize.X * 0.9f;
-        float maxHeight = Game1.ScreenSize.Y * 0.9f;
+        float maxWidth = Game1.ScreenSize.X * 0.96f;
+        float maxHeight = Game1.ScreenSize.Y * 0.96f;
         float scale = Math.Min(maxWidth / scroll.Width, maxHeight / scroll.Height);
 
         int width = (int)(scroll.Width * scale);
@@ -59,16 +88,38 @@ public class MapScreen : IGameScreen
 
         spriteBatch.Draw(landscape, landscapeBounds, Color.White);
 
-        int routeWidth = (int)(routes.Width * artScale);
-        int routeHeight = (int)(routes.Height * artScale);
+        float routeScale = artScale * 1.15f;
+        
+        int routeWidth = (int)(routes.Width * routeScale);
+        int routeHeight = (int)(routes.Height * routeScale);
 
         Rectangle routeBounds = new Rectangle(
-            landscapeBounds.Center.X - routeWidth / 2,
-            landscapeBounds.Center.Y - routeHeight / 2,
+            landscapeBounds.Center.X - routeWidth / 2 + 30,
+            landscapeBounds.Center.Y - routeHeight / 2 -15,
             routeWidth,
             routeHeight);
 
         spriteBatch.Draw(routes, routeBounds, Color.White);
+        
+        for (int i = 0; i < _parts.Length; i++)
+        {
+            Vector2 position = new Vector2(
+                routeBounds.X + routeBounds.Width * _partPositions[i].X,
+                routeBounds.Y + routeBounds.Height * _partPositions[i].Y);
+
+            string label = _parts[i].ToString();
+            Color color = _campaignProgress.IsUnlocked(_parts[i])
+                ? Color.Yellow
+                : Color.DimGray;
+
+            Vector2 labelScale = new Vector2(1.5f);
+            
+            spriteBatch.DrawString(_font, label, position + new Vector2(1f, 1f),
+                Color.Black, 0f, Vector2.Zero, labelScale, SpriteEffects.None,0f);
+
+            spriteBatch.DrawString(_font, label, position, color,
+                0f, Vector2.Zero, labelScale, SpriteEffects.None,0f);
+        }
     }
 
     public void Exit() { }

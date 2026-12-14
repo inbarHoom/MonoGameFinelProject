@@ -12,11 +12,13 @@ public sealed class LobbyScreen : IGameScreen
     private Player _player;
     private KingNpc _king;
     private readonly SpriteFont _font;
+    private readonly CampaignProgress _campaignProgress;
 
-    public LobbyScreen(ScreenManager screenManager,SpriteFont font)
+    public LobbyScreen(ScreenManager screenManager,SpriteFont font, CampaignProgress campaignProgress)
     {
         _screenManager = screenManager;
         _font = font;
+        _campaignProgress = campaignProgress;
     }
     
     public void Enter()
@@ -88,6 +90,6 @@ public sealed class LobbyScreen : IGameScreen
     private void HandleKingMenuOption(int selectedIndex)
     {
         if (selectedIndex == 0) // Open map
-            _screenManager.PushOverlay(new MapScreen());
+            _screenManager.PushOverlay(new MapScreen(_campaignProgress,_font));
     }
 }

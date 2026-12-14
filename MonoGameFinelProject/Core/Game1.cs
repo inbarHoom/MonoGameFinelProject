@@ -22,6 +22,7 @@ public class Game1 : Game
     }
     
     private readonly ScreenManager _screenManager = new();
+    private readonly CampaignProgress _campaignProgress = new();
     private GameScreen _currentScreen = GameScreen.MainMenu;
     private GameScreen _pauseReturnScreen;
     private GameScreen _settingsReturnScreen;
@@ -536,7 +537,7 @@ public class Game1 : Game
            onPlay: () =>
            {
                _currentScreen = GameScreen.Lobby;
-               _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont));
+               _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress));
            },
            onSettings: () =>
            {
@@ -710,7 +711,7 @@ public class Game1 : Game
             onPlay: () =>
             {
                 _currentScreen = GameScreen.Lobby;
-                _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont));
+                _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress));
             },
             onSettings: () =>
             {
