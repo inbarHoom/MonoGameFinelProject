@@ -83,6 +83,8 @@ public class Player : Animation, IDamagable, IHealable
 
     public event Action<int> InventoryCycled;
     
+    public KingInteractionMenu KingMenu { get; set; }
+    
     public Player() : base(Idle)
     {
         _transform._position = new Vector2(100, 500);
@@ -390,8 +392,14 @@ public class Player : Animation, IDamagable, IHealable
         bool jumpPressed = WasPressed(keyboard, Keys.Space);
         if (WasPressed(keyboard, Keys.E))
         {
-            if (MerchantShop == null || !MerchantShop.TryBuyNearby())
-                TryInteract();
+            if (KingMenu != null && KingMenu.IsVisible)
+            {
+                KingMenu.ConfirmSelection();
+            }
+            else if (MerchantShop == null || !MerchantShop.TryBuyNearby()) 
+            {
+               TryInteract(); 
+            }
         }
         if (WasPressed(keyboard, Keys.Z))
         {

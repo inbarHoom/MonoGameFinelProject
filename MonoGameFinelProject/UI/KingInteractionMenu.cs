@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace MonoGameFinelProject;
@@ -11,6 +12,12 @@ public sealed class KingInteractionMenu : IUpdatable , IDrawable
     private readonly SpriteFont _font;
     private readonly float _worldWidth;
     private Vector2 _menuPosition;
+    private KeyboardState _previousKeyboardState;
+    private int _previousScrollWheelValue;
+    
+    public bool IsVisible => _isVisible;
+
+    public event Action<int> OptionSelected;
     
     private readonly string[] _options =
     {
@@ -32,10 +39,29 @@ public sealed class KingInteractionMenu : IUpdatable , IDrawable
         _player = player;
         _font = font;
         _worldWidth = worldWidth;
+        _previousKeyboardState = Keyboard.GetState();
+        _previousScrollWheelValue = Mouse.GetState().ScrollWheelValue;
     }
 
     public void Update(GameTime gameTime)
     {
+        KeyboardState keyboard = Keyboard.GetState();
+        MouseState mouse = Mouse.GetState();
+
+        bool upPressed =
+            keyboard.IsKeyDown(Keys.Up) &&
+            _previousKeyboardState.IsKeyUp(Keys.Up);
+
+        bool downPressed =
+            keyboard.IsKeyDown(Keys.Down) &&
+            _previousKeyboardState.IsKeyUp(Keys.Down);
+
+        int scrollChange =
+            mouse.ScrollWheelValue - _previousScrollWheelValue;
+
+        _previousKeyboardState = keyboard;
+        _previousScrollWheelValue = mouse.ScrollWheelValue;
+        
         float kingWidth =
             _king._sourceRectangle.Width * _king._transform._scale.X;
 
@@ -53,6 +79,13 @@ public sealed class KingInteractionMenu : IUpdatable , IDrawable
 
         if (!_isVisible)
             return;
+        
+        if (upPressed)
+            MoveSelection(-1);
+        else if (downPressed)
+            MoveSelection(1);
+        else if (scrollChange != 0)
+            MoveSelection(scrollChange > 0 ? -1 : 1);
 
         float menuX = playerCenterX < kingCenterX
             ? kingRight + Gap
@@ -128,5 +161,16 @@ public sealed class KingInteractionMenu : IUpdatable , IDrawable
             width = Math.Max(width, _font.MeasureString(option).X);
 
         return width + 4f; // small allowance for the outline
+    }
+    private void MoveSelection(int direction)
+    {
+        _selectedIndex =
+            (_selectedIndex + direction + _options.Length) % _options.Length;
+    }
+    
+    public void ConfirmSelection()
+    {
+        if (_isVisible)
+            OptionSelected?.Invoke(_selectedIndex);
     }
 }

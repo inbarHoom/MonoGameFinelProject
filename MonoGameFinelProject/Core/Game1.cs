@@ -122,6 +122,30 @@ public class Game1 : Game
         SpriteManager.AddSprite("BorderSheet" , "UI/09 Border 03" ,4,5);
         SpriteManager.AddSprite("Cursor", "UI/HandCorsur" ,1,2);
         SpriteManager.AddSprite("Options", "UI/ExtraIcon02");
+    //Map
+         for (int i = 0; i <= 10; i++)
+         {
+             SpriteManager.AddSprite($"MapAppear{i}",$"Map/Appear/{i}");
+             SpriteManager.AddSprite($"MapDisappear{i}",$"Map/Disappear/{i}");
+         }
+
+         for (int i = 0; i < 3; i++)
+         {
+             SpriteManager.AddSprite($"Compass{i}",$"Map/Sprites/Compass/{i}");
+         }
+
+         for (int i = 0; i < 2; i++)
+         {
+             SpriteManager.AddSprite($"MapDecor{i}",$"Map/Sprites/Deco/{i}");
+         }
+         SpriteManager.AddSprite($"MapHighlighter",$"Map/Sprites/Highlights/0");
+        
+         SpriteManager.AddSprite($"MapRoutes",$"Map/Sprites/Items/0");
+         SpriteManager.AddSprite($"MapPyramid",$"Map/Sprites/Items/1");
+         SpriteManager.AddSprite($"MapTree",$"Map/Sprites/Items/2");
+         SpriteManager.AddSprite($"MapHouse",$"Map/Sprites/Items/3");
+         SpriteManager.AddSprite($"MapLandScape",$"Map/Sprites/Map/0");
+         
 // Items
         SpriteManager.AddSprite("Potions", "SpriteSheets/Items/items 32x32" , 4 ,4);
         SpriteManager.AddSprite("GoblinToe", "SpriteSheets/Items/Icon2");
@@ -512,7 +536,7 @@ public class Game1 : Game
            onPlay: () =>
            {
                _currentScreen = GameScreen.Lobby;
-               _screenManager.ChangeScreen(new LobbyScreen(dungeonFont));
+               _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont));
            },
            onSettings: () =>
            {
@@ -686,7 +710,7 @@ public class Game1 : Game
             onPlay: () =>
             {
                 _currentScreen = GameScreen.Lobby;
-                _screenManager.ChangeScreen(new LobbyScreen(dungeonFont));
+                _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont));
             },
             onSettings: () =>
             {

@@ -1,18 +1,21 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGameFinelProject.Screens;
 
 namespace MonoGameFinelProject;
 
 public sealed class LobbyScreen : IGameScreen
 {
+    private readonly ScreenManager _screenManager;
     private LevelDefinition _lobbyDefinition;
     private LevelManager _levelManager;
     private Player _player;
     private KingNpc _king;
     private readonly SpriteFont _font;
 
-    public LobbyScreen(SpriteFont font)
+    public LobbyScreen(ScreenManager screenManager,SpriteFont font)
     {
+        _screenManager = screenManager;
         _font = font;
     }
     
@@ -53,10 +56,14 @@ public sealed class LobbyScreen : IGameScreen
         _king = new KingNpc(_player, new Vector2(_lobbyDefinition.GoodKingLocalX + 50, _lobbyDefinition.GroundY + 60));
         SceneManager.AddBefore(_king, _player);
         
-        SceneManager.Add(new KingInteractionMenu(_king, _player, _font, _lobbyDefinition.WorldWidth));
-        
         _levelManager = new LevelManager();
         _levelManager.AddSection(new LevelSection(0, _lobbyDefinition.WorldWidth));
+        
+        var kingMenu = new KingInteractionMenu(_king, _player, _font, _lobbyDefinition.WorldWidth);
+        _player.KingMenu = kingMenu;
+        SceneManager.Add(kingMenu);
+        
+        kingMenu.OptionSelected += HandleKingMenuOption;
     }
 
     public void Update(GameTime gameTime)
@@ -78,4 +85,9 @@ public sealed class LobbyScreen : IGameScreen
         SceneManager.Clear();
     }
     
+    private void HandleKingMenuOption(int selectedIndex)
+    {
+        if (selectedIndex == 0) // Open map
+            _screenManager.PushOverlay(new MapScreen());
+    }
 }
