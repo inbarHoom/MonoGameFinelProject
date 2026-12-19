@@ -303,6 +303,14 @@ public sealed class CampsiteGenerator
     }
 }
 
+public enum MerchantStock
+{
+    General,
+    Weapons,
+    Potions
+}
+
 public readonly record struct MerchantSiteInfo(
     Vector2 MerchantGroundPosition,
-    Vector2 TableGroundPosition);
+    Vector2 TableGroundPosition,
+    MerchantStock Stock = MerchantStock.General);

@@ -32,6 +32,7 @@ public class Game1 : Game
     private float LevelWidth => _activeLevelDefinition.WorldWidth;
     
     private Player _player;
+    private int _currentLobbyNumber = 1;
     private  LevelManager _levelManager = new();
     private readonly List<MerchantSiteInfo> _merchantSites = new();
     private const float FloorY = 1100;
@@ -336,135 +337,135 @@ public class Game1 : Game
                 AudioManager.PlaySoundEffect("CoinUp", false, 0.5f);
         };
         
-       const float itemSlotScale = 3f;
-       const float iconScale = 0.3f;
-       const int bottomMargin = 24;
-       const int leftMargin = 60;
-
-       float slotWidth = 32 * itemSlotScale;   
-       float slotHeight = 32 * itemSlotScale;
-       float iconSize = 256 * iconScale;       
-        float slotSize = 32 * itemSlotScale;
-        const float attackSlotGap = 20f;
-        const float rightMargin = 80f;
-
-        float slotY = ScreenSize.Y - slotSize - bottomMargin;
-        float leftSlotX = leftMargin; 
-        float rightSlotX = leftSlotX + slotSize + attackSlotGap; 
-        float pickupSlotX = rightSlotX + slotSize + attackSlotGap; 
-        
-        float inventorySlotX = ScreenSize.X - slotSize - rightMargin;
-        
-       var leftSlot = new Sprite("ItemSlot");
-       leftSlot._transform._position = new Vector2(leftSlotX, slotY);
-       leftSlot._transform._scale = new Vector2(itemSlotScale);
-       AddHudSprite(leftSlot);
-       
-       var rightSlot = new Sprite("ItemSlot");
-       rightSlot._transform._position = new Vector2(rightSlotX, slotY);
-       rightSlot._transform._scale = new Vector2(itemSlotScale);
-       AddHudSprite(rightSlot);
-       
-       var pickupSlot = new Sprite("ItemSlot");
-       pickupSlot._transform._position = new Vector2(pickupSlotX, slotY);
-       pickupSlot._transform._scale = new Vector2(itemSlotScale);
-       AddHudSprite(pickupSlot);
-       
-       var inventorySlot = new Sprite("ItemSlot");
-       inventorySlot._transform._position = new Vector2(inventorySlotX, slotY);
-       inventorySlot._transform._scale = new Vector2(itemSlotScale);
-       AddHudSprite(inventorySlot);
-       
-       SceneManager.Add(new InventorySlotUI(_player, new Vector2(inventorySlotX, slotY), slotSize, dungeonFont));
-       var lightIcon = new Sprite("LightAttackUI");
-       lightIcon._transform._position= new Vector2(leftSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
-       lightIcon._transform._scale = new Vector2(iconScale);
-       AddHudSprite(lightIcon);
-       
-       var heavyIcon = new Sprite("HeavyAttackUI");
-       heavyIcon._transform._position = new Vector2(rightSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
-       heavyIcon._transform._scale = new Vector2(iconScale);
-       AddHudSprite(heavyIcon);
-       
-       float pickupIconScale = iconSize / 32f;
-       var pickupIcon = new Sprite("PickupIcon");
-       pickupIcon._transform._position = new Vector2(pickupSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
-       pickupIcon._transform._scale = new Vector2(pickupIconScale);
-       AddHudSprite(pickupIcon);
-       
-       Vector2 lightIconPosition = new Vector2(
-           leftSlotX + (slotWidth - iconSize) / 2, 
-           slotY + (slotHeight - iconSize) / 2);
-       
-       Vector2 heavyIconPosition = new Vector2(
-           rightSlotX + (slotWidth - iconSize) / 2,
-           slotY + (slotHeight - iconSize) / 2);
-       
-       float keyScale = 4f;
-       
-       Vector2 keyOffset = new Vector2(-30, -30);
-       
-       Vector2 pickupSlotPosition = new Vector2(pickupSlotX + (slotWidth - iconSize) / 2,
-           slotY + (slotHeight - iconSize) / 2);
-       
-       Vector2 inventorySlotPosition = new Vector2( inventorySlotX + (slotWidth - iconSize) / 2,
-           slotY + (slotHeight - iconSize) / 2);
-       
-       Vector2  lightKeyPosition = new Vector2(
-           (int)MathF.Round(lightIconPosition.X + keyOffset.X),
-           (int)MathF.Round(lightIconPosition.Y + keyOffset.Y));
-       
-       Vector2  heavyKeyPosition = new Vector2(
-           (int)MathF.Round(heavyIconPosition.X + keyOffset.X),
-           (int)MathF.Round(heavyIconPosition.Y + keyOffset.Y));
-       
-       var lightKeyPrompt = new KeyboardPrompt(
-           Keys.J,
-           new Rectangle(0, 144, 16, 16), // J released
-           new Rectangle(16, 144, 16, 16), // J held
-           lightKeyPosition,
-           keyScale);
-       AddHudSprite(lightKeyPrompt);
-       
-       var heavyPrompt  = new KeyboardPrompt(
-           Keys.K,
-           new Rectangle(0, 160, 16, 16), // K released
-           new Rectangle(16, 160, 16, 16), // K held
-           heavyKeyPosition,
-           keyScale);
-       AddHudSprite(heavyPrompt);
-       
-       var pickupPrompt =new KeyboardPrompt(
-           Keys.E,
-           new Rectangle(0, 64, 16, 16), // E released
-           new Rectangle(16, 64, 16, 16), // E held
-           pickupSlotPosition + keyOffset,
-           keyScale);
-       AddHudSprite(pickupPrompt);
-       
-       var interactPrompt =new KeyboardPrompt(
-           Keys.F,
-           new Rectangle(0, 80, 16, 16), // F released
-           new Rectangle(16, 80, 16, 16), // F held
-           inventorySlotPosition + keyOffset,
-           keyScale);
-       AddHudSprite(interactPrompt);
-       
-      var invLeft =new KeyboardPrompt( 1,
-           Keys.OemComma,
-           new Rectangle(0, 270, 16, 16), // < released
-           new Rectangle(16, 270, 16, 16),  // < pressed
-           new Vector2(inventorySlot._transform._position.X + keyOffset.X - 25,inventorySlot._transform._position.Y + keyOffset.Y + 50 )
-           ,keyScale); 
-      AddHudSprite(invLeft);
-      
-       var invRight = new KeyboardPrompt( 1,
-           Keys.OemPeriod,
-           new Rectangle(0, 254, 16, 16), // < released
-           new Rectangle(16, 254, 16, 16),  // < pressed
-           new Vector2(inventorySlot._transform._position.X - keyOffset.X + 60,inventorySlot._transform._position.Y + keyOffset.Y + 50 )
-           ,keyScale); 
-       AddHudSprite(invRight);
+      //  const float itemSlotScale = 3f;
+      //  const float iconScale = 0.3f;
+      //  const int bottomMargin = 24;
+      //  const int leftMargin = 60;
+      //
+      //  float slotWidth = 32 * itemSlotScale;   
+      //  float slotHeight = 32 * itemSlotScale;
+      //  float iconSize = 256 * iconScale;       
+      //   float slotSize = 32 * itemSlotScale;
+      //   const float attackSlotGap = 20f;
+      //   const float rightMargin = 80f;
+      //
+      //   float slotY = ScreenSize.Y - slotSize - bottomMargin;
+      //   float leftSlotX = leftMargin; 
+      //   float rightSlotX = leftSlotX + slotSize + attackSlotGap; 
+      //   float pickupSlotX = rightSlotX + slotSize + attackSlotGap; 
+      //   
+      //   float inventorySlotX = ScreenSize.X - slotSize - rightMargin;
+      //   
+      //  var leftSlot = new Sprite("ItemSlot");
+      //  leftSlot._transform._position = new Vector2(leftSlotX, slotY);
+      //  leftSlot._transform._scale = new Vector2(itemSlotScale);
+      //  AddHudSprite(leftSlot);
+      //  
+      //  var rightSlot = new Sprite("ItemSlot");
+      //  rightSlot._transform._position = new Vector2(rightSlotX, slotY);
+      //  rightSlot._transform._scale = new Vector2(itemSlotScale);
+      //  AddHudSprite(rightSlot);
+      //  
+      //  var pickupSlot = new Sprite("ItemSlot");
+      //  pickupSlot._transform._position = new Vector2(pickupSlotX, slotY);
+      //  pickupSlot._transform._scale = new Vector2(itemSlotScale);
+      //  AddHudSprite(pickupSlot);
+      //  
+      //  var inventorySlot = new Sprite("ItemSlot");
+      //  inventorySlot._transform._position = new Vector2(inventorySlotX, slotY);
+      //  inventorySlot._transform._scale = new Vector2(itemSlotScale);
+      //  AddHudSprite(inventorySlot);
+      //  
+      //  SceneManager.Add(new InventorySlotUI(_player, new Vector2(inventorySlotX, slotY), slotSize, dungeonFont));
+      //  var lightIcon = new Sprite("LightAttackUI");
+      //  lightIcon._transform._position= new Vector2(leftSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
+      //  lightIcon._transform._scale = new Vector2(iconScale);
+      //  AddHudSprite(lightIcon);
+      //  
+      //  var heavyIcon = new Sprite("HeavyAttackUI");
+      //  heavyIcon._transform._position = new Vector2(rightSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
+      //  heavyIcon._transform._scale = new Vector2(iconScale);
+      //  AddHudSprite(heavyIcon);
+      //  
+      //  float pickupIconScale = iconSize / 32f;
+      //  var pickupIcon = new Sprite("PickupIcon");
+      //  pickupIcon._transform._position = new Vector2(pickupSlotX + (slotWidth - iconSize) / 2, slotY + (slotHeight - iconSize) / 2);
+      //  pickupIcon._transform._scale = new Vector2(pickupIconScale);
+      //  AddHudSprite(pickupIcon);
+      //  
+      //  Vector2 lightIconPosition = new Vector2(
+      //      leftSlotX + (slotWidth - iconSize) / 2, 
+      //      slotY + (slotHeight - iconSize) / 2);
+      //  
+      //  Vector2 heavyIconPosition = new Vector2(
+      //      rightSlotX + (slotWidth - iconSize) / 2,
+      //      slotY + (slotHeight - iconSize) / 2);
+      //  
+      //  float keyScale = 4f;
+      //  
+      //  Vector2 keyOffset = new Vector2(-30, -30);
+      //  
+      //  Vector2 pickupSlotPosition = new Vector2(pickupSlotX + (slotWidth - iconSize) / 2,
+      //      slotY + (slotHeight - iconSize) / 2);
+      //  
+      //  Vector2 inventorySlotPosition = new Vector2( inventorySlotX + (slotWidth - iconSize) / 2,
+      //      slotY + (slotHeight - iconSize) / 2);
+      //  
+      //  Vector2  lightKeyPosition = new Vector2(
+      //      (int)MathF.Round(lightIconPosition.X + keyOffset.X),
+      //      (int)MathF.Round(lightIconPosition.Y + keyOffset.Y));
+      //  
+      //  Vector2  heavyKeyPosition = new Vector2(
+      //      (int)MathF.Round(heavyIconPosition.X + keyOffset.X),
+      //      (int)MathF.Round(heavyIconPosition.Y + keyOffset.Y));
+      //  
+      //  var lightKeyPrompt = new KeyboardPrompt(
+      //      Keys.J,
+      //      new Rectangle(0, 144, 16, 16), // J released
+      //      new Rectangle(16, 144, 16, 16), // J held
+      //      lightKeyPosition,
+      //      keyScale);
+      //  AddHudSprite(lightKeyPrompt);
+      //  
+      //  var heavyPrompt  = new KeyboardPrompt(
+      //      Keys.K,
+      //      new Rectangle(0, 160, 16, 16), // K released
+      //      new Rectangle(16, 160, 16, 16), // K held
+      //      heavyKeyPosition,
+      //      keyScale);
+      //  AddHudSprite(heavyPrompt);
+      //  
+      //  var pickupPrompt =new KeyboardPrompt(
+      //      Keys.E,
+      //      new Rectangle(0, 64, 16, 16), // E released
+      //      new Rectangle(16, 64, 16, 16), // E held
+      //      pickupSlotPosition + keyOffset,
+      //      keyScale);
+      //  AddHudSprite(pickupPrompt);
+      //  
+      //  var interactPrompt =new KeyboardPrompt(
+      //      Keys.F,
+      //      new Rectangle(0, 80, 16, 16), // F released
+      //      new Rectangle(16, 80, 16, 16), // F held
+      //      inventorySlotPosition + keyOffset,
+      //      keyScale);
+      //  AddHudSprite(interactPrompt);
+      //  
+      // var invLeft =new KeyboardPrompt( 1,
+      //      Keys.OemComma,
+      //      new Rectangle(0, 270, 16, 16), // < released
+      //      new Rectangle(16, 270, 16, 16),  // < pressed
+      //      new Vector2(inventorySlot._transform._position.X + keyOffset.X - 25,inventorySlot._transform._position.Y + keyOffset.Y + 50 )
+      //      ,keyScale); 
+      // AddHudSprite(invLeft);
+      //
+      //  var invRight = new KeyboardPrompt( 1,
+      //      Keys.OemPeriod,
+      //      new Rectangle(0, 254, 16, 16), // < released
+      //      new Rectangle(16, 254, 16, 16),  // < pressed
+      //      new Vector2(inventorySlot._transform._position.X - keyOffset.X + 60,inventorySlot._transform._position.Y + keyOffset.Y + 50 )
+      //      ,keyScale); 
+      //  AddHudSprite(invRight);
        
        int pauseButtonX = (int)ScreenSize.X - 100;
        int pauseButtonY = 20;
@@ -479,7 +480,7 @@ public class Game1 : Game
            new Rectangle(pauseButtonX, pauseButtonY, 80, 80),
            "",
            dungeonFont,
-           () => _currentScreen = GameScreen.Paused,
+           OpenPauseMenu,
            optionsSheet.texture,
            optionsSheet[0, 0]);
        
@@ -536,8 +537,9 @@ public class Game1 : Game
        _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont, 
            onPlay: () =>
            {
-               _currentScreen = GameScreen.Lobby;
-               _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress));
+               OpenLobby(1);
+               // _currentScreen = GameScreen.Lobby;
+               // _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress, StartPart));
            },
            onSettings: () =>
            {
@@ -562,15 +564,16 @@ public class Game1 : Game
      
         if (escapePressed)
         {
-            if ( _currentScreen == GameScreen.Lobby)
+            if ( _currentScreen == GameScreen.Lobby || _currentScreen == GameScreen.Playing)
             {
                 if (!_screenManager.PopOverlay())
                 {
-                    _screenManager.PushOverlay(new PauseScreen(
-                        _screenManager,
-                        dungeonFont,
-                        onSettings: () => _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont)),
-                        ReturnToMainMenu));
+                    // _screenManager.PushOverlay(new PauseScreen(
+                    //     _screenManager,
+                    //     dungeonFont,
+                    //     onSettings: () => _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont)),
+                    //     ReturnToMainMenu));
+                    OpenPauseMenu();
                 }
             }
             else if (_currentScreen == GameScreen.Settings)
@@ -579,7 +582,8 @@ public class Game1 : Game
             }
         }
         if (_currentScreen == GameScreen.MainMenu ||
-            _currentScreen == GameScreen.Lobby)
+            _currentScreen == GameScreen.Lobby ||
+            _currentScreen == GameScreen.Playing)
         {
             _screenManager.Update(gameTime);
         }
@@ -604,15 +608,16 @@ public class Game1 : Game
             _mainMenuButton.Update();
             _quitButton.Update();
         }
-        if (_currentScreen == GameScreen.Playing)
+        if (_currentScreen == GameScreen.Playing ||
+            _currentScreen == GameScreen.Lobby)
             _menuButton.Update();
         
-        if (_currentScreen == GameScreen.Playing && !GameOver)
-        {
-            SceneManager.Instance.Update(gameTime);
-            _levelManager.Update(_player);
-            Camera2D.Follow(_player, LevelWidth, ScreenSize.X);
-        }
+        // if (_currentScreen == GameScreen.Playing && !GameOver)
+        // {
+        //     SceneManager.Instance.Update(gameTime);
+        //     _levelManager.Update(_player);
+        //     Camera2D.Follow(_player, LevelWidth, ScreenSize.X);
+        // }
         
         _previousKeyboardState = keyboard;
         base.Update(gameTime);
@@ -624,18 +629,20 @@ public class Game1 : Game
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
        
-        bool showingGameplay =
-            _currentScreen == GameScreen.Playing ||
-            _currentScreen == GameScreen.Paused || 
-            (_currentScreen == GameScreen.Settings &&
-             _settingsReturnScreen == GameScreen.Paused);
+        // bool showingGameplay =
+        //     _currentScreen == GameScreen.Playing ||
+        //     _currentScreen == GameScreen.Paused || 
+        //     (_currentScreen == GameScreen.Settings &&
+        //      _settingsReturnScreen == 
+        _screenManager.Draw(_spriteBatch);
 
-        if (showingGameplay)
-            SceneManager.Instance.Draw(_spriteBatch);
-        else
-            _screenManager.Draw(_spriteBatch);
+        // if (showingGameplay)
+        //     SceneManager.Instance.Draw(_spriteBatch);
+        // else
+        //   _screenManager.Draw(_spriteBatch);
 
-        if (_currentScreen == GameScreen.Playing)
+        if (_currentScreen == GameScreen.Playing ||
+            _currentScreen == GameScreen.Lobby)
         {
             _menuButton.Draw(_spriteBatch);
             escPrompt.Draw(_spriteBatch);
@@ -710,14 +717,57 @@ public class Game1 : Game
         _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont,
             onPlay: () =>
             {
-                _currentScreen = GameScreen.Lobby;
-                _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress));
+                OpenLobby(1);
+                // _currentScreen = GameScreen.Lobby;
+                // _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress, StartPart));
             },
             onSettings: () =>
             {
                 _screenManager.PushOverlay(new SettingsScreen(_screenManager, dungeonFont));
             },
             onQuit: () => Exit()));
+    }
+    
+    private void OpenLobby(int number)
+    {
+        _currentLobbyNumber = number;
+        _currentScreen = GameScreen.Lobby;
+
+        _screenManager.ChangeScreen(new LobbyScreen(
+            _screenManager,
+            dungeonFont,
+            _campaignProgress,
+            StartPart,
+            number));
+    }
+    private void CompletePart(LevelPartId part)
+    {
+        bool firstClear = _campaignProgress.MarkCompleted(part);
+
+        if (firstClear && part == LevelPartId.Part1A)
+        {
+            OpenLobby(2);
+            return;
+        }
+
+        OpenLobby(_currentLobbyNumber);
+    }
+    private void StartPart(LevelPartId part)
+    {
+        _currentScreen = GameScreen.Playing;
+
+        _screenManager.ChangeScreen(
+            new GameplayScreen(part, dungeonFont,CompletePart));
+    }
+    
+    private void OpenPauseMenu()
+    {
+        _screenManager.PushOverlay(new PauseScreen(
+            _screenManager,
+            dungeonFont,
+            onSettings: () => _screenManager.PushOverlay(
+                new SettingsScreen(_screenManager, dungeonFont)),
+            ReturnToMainMenu));
     }
     
     private static T SpawnEnemy<T>(LevelSection section, float worldX, SpriteEffects effects = SpriteEffects.FlipHorizontally) where T : Enemy, new()

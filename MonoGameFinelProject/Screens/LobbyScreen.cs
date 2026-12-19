@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGameFinelProject.Screens;
+using System.Collections.Generic;
 
 namespace MonoGameFinelProject;
 
@@ -8,22 +9,28 @@ public sealed class LobbyScreen : IGameScreen
 {
     private readonly ScreenManager _screenManager;
     private LevelDefinition _lobbyDefinition;
+    private readonly int _lobbyNumber;
     private LevelManager _levelManager;
     private Player _player;
     private KingNpc _king;
     private readonly SpriteFont _font;
     private readonly CampaignProgress _campaignProgress;
+    private readonly System.Action<LevelPartId> _onStartPart;
 
-    public LobbyScreen(ScreenManager screenManager,SpriteFont font, CampaignProgress campaignProgress)
+    public LobbyScreen(ScreenManager screenManager,SpriteFont font, CampaignProgress campaignProgress, System.Action<LevelPartId> onStartPart, int lobbyNumber = 1)
     {
         _screenManager = screenManager;
         _font = font;
         _campaignProgress = campaignProgress;
+        _onStartPart = onStartPart;
+        _lobbyNumber = lobbyNumber;
     }
     
     public void Enter()
     {
-         _lobbyDefinition = LobbyLevelDefinition.Create();
+        _lobbyDefinition = _lobbyNumber == 1
+            ? LobbyLevelDefinition.Create()
+            : Lobby2Definition.Create();
 
         SceneManager.Clear();
 
@@ -61,11 +68,40 @@ public sealed class LobbyScreen : IGameScreen
         _levelManager = new LevelManager();
         _levelManager.AddSection(new LevelSection(0, _lobbyDefinition.WorldWidth));
         
+        if (_lobbyNumber == 2)
+        {
+            var section = new LevelSection(
+                0, _lobbyDefinition.WorldWidth);
+
+            var generator = new CampsiteGenerator();
+
+            var weaponsSite = generator.GenerateMerchantCampsite(
+                    section, _lobbyDefinition.GroundY, 750f)
+                with { Stock = MerchantStock.Weapons };
+
+            var potionsSite = generator.GenerateMerchantCampsite(
+                    section, _lobbyDefinition.GroundY, 1550f)
+                with { Stock = MerchantStock.Potions };
+
+            var sites = new List<MerchantSiteInfo>
+            {
+                weaponsSite,
+                potionsSite
+            };
+
+            var shops = new MerchantShopSystem(_player, _font, sites);
+
+            _player.MerchantShop = shops;
+            SceneManager.Add(shops);
+        }
+        
         var kingMenu = new KingInteractionMenu(_king, _player, _font, _lobbyDefinition.WorldWidth);
         _player.KingMenu = kingMenu;
         SceneManager.Add(kingMenu);
         
         kingMenu.OptionSelected += HandleKingMenuOption;
+        
+        PlayerHUD.Create(_player, _font);
     }
 
     public void Update(GameTime gameTime)
@@ -89,7 +125,12 @@ public sealed class LobbyScreen : IGameScreen
     
     private void HandleKingMenuOption(int selectedIndex)
     {
-        if (selectedIndex == 0) // Open map
-            _screenManager.PushOverlay(new MapScreen(_campaignProgress,_font));
+        if (selectedIndex != 0)
+            return;
+
+        var map = new MapScreen(_campaignProgress, _font);
+        map.PartConfirmed += _onStartPart;
+
+        _screenManager.PushOverlay(map);
     }
 }

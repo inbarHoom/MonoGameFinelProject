@@ -31,6 +31,8 @@ public sealed class MerchantShopSystem : IDrawable, IUpdatable
     private Offer _activeOffer;
     private MerchantStand _nearbyMerchant;
 
+  
+    
     private sealed class MerchantStand
     {
         public MerchantNpc Merchant { get; }
@@ -92,25 +94,39 @@ public sealed class MerchantShopSystem : IDrawable, IUpdatable
             var stand = new MerchantStand(merchant);
             _stands.Add(stand);
 
-            AddTwoOffers(stand, site.TableGroundPosition);
+            AddTwoOffers(stand, site.TableGroundPosition,site.Stock);
         }
     }
 
     private void AddTwoOffers(
         MerchantStand stand,
-        Vector2 tableGroundPosition)
+        Vector2 tableGroundPosition,MerchantStock stock)
     {
-        string[] itemIds =
+        string[] itemIds = stock switch
         {
-            "Bomb_Pickup",
-            "Health_Potion",
-            "Stamina_Potion"
+            MerchantStock.Weapons => new[]
+            {
+                "Bomb_Pickup"
+            },
+
+            MerchantStock.Potions => new[]
+            {
+                "Health_Potion",
+                "Stamina_Potion"
+            },
+
+            _ => new[]
+            {
+                "Bomb_Pickup",
+                "Health_Potion",
+                "Stamina_Potion"
+            }
         };
 
         int first = _random.Next(itemIds.Length);
-        int second = _random.Next(itemIds.Length - 1);
-        if (second >= first)
-            second++;
+        int second = first;
+        if (itemIds.Length > 1)
+            second = (first + _random.Next(1, itemIds.Length)) % itemIds.Length;
 
         float tableWidth = 32f * TableScaleX;
         float tableTop =

@@ -1,6 +1,8 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Graphics;
+
 
 namespace MonoGameFinelProject.Screens;
 
@@ -8,6 +10,10 @@ public class MapScreen : IGameScreen
 {
     private readonly CampaignProgress _campaignProgress;
     private readonly SpriteFont _font;
+    private int _selectedIndex;
+    private KeyboardState _previousKeyboardState;
+
+    public event Action<LevelPartId> PartConfirmed;
     
     private readonly LevelPartId[] _parts =
     {
@@ -34,10 +40,48 @@ public class MapScreen : IGameScreen
         _campaignProgress = campaignProgress;
         _font = font;
     }
-    
-    public void Enter() { }
 
-    public void Update(GameTime gameTime) { }
+    public void Enter()
+    {
+        _selectedIndex = 0;
+        _previousKeyboardState = Keyboard.GetState();
+    }
+
+    public void Update(GameTime gameTime)
+    {
+        KeyboardState keyboard = Keyboard.GetState();
+
+        bool leftPressed =
+            (keyboard.IsKeyDown(Keys.Left) &&
+             _previousKeyboardState.IsKeyUp(Keys.Left)) ||
+            (keyboard.IsKeyDown(Keys.OemComma) &&
+             _previousKeyboardState.IsKeyUp(Keys.OemComma));
+
+        bool rightPressed =
+            (keyboard.IsKeyDown(Keys.Right) &&
+             _previousKeyboardState.IsKeyUp(Keys.Right)) ||
+            (keyboard.IsKeyDown(Keys.OemPeriod) &&
+             _previousKeyboardState.IsKeyUp(Keys.OemPeriod));
+
+        bool confirmPressed =
+            keyboard.IsKeyDown(Keys.E) &&
+            _previousKeyboardState.IsKeyUp(Keys.E);
+
+        if (leftPressed)
+            MoveSelection(-1);
+        else if (rightPressed)
+            MoveSelection(1);
+
+        _previousKeyboardState = keyboard;
+
+        if (confirmPressed)
+        {
+            LevelPartId selectedPart = _parts[_selectedIndex];
+
+            if (_campaignProgress.IsUnlocked(selectedPart))
+                PartConfirmed?.Invoke(selectedPart);
+        }
+    }
 
     public void Draw(SpriteBatch spriteBatch)
     {
@@ -101,6 +145,8 @@ public class MapScreen : IGameScreen
 
         spriteBatch.Draw(routes, routeBounds, Color.White);
         
+        Texture2D house = SpriteManager.GetSprite("MapHouse").texture;
+        
         for (int i = 0; i < _parts.Length; i++)
         {
             Vector2 position = new Vector2(
@@ -108,18 +154,53 @@ public class MapScreen : IGameScreen
                 routeBounds.Y + routeBounds.Height * _partPositions[i].Y);
 
             string label = _parts[i].ToString();
-            Color color = _campaignProgress.IsUnlocked(_parts[i])
-                ? Color.Yellow
-                : Color.DimGray;
+            bool unlocked = _campaignProgress.IsUnlocked(_parts[i]);
 
             Vector2 labelScale = new Vector2(1.5f);
-            
-            spriteBatch.DrawString(_font, label, position + new Vector2(1f, 1f),
-                Color.Black, 0f, Vector2.Zero, labelScale, SpriteEffects.None,0f);
+            Vector2 labelSize = _font.MeasureString(label) * labelScale;
 
-            spriteBatch.DrawString(_font, label, position, color,
-                0f, Vector2.Zero, labelScale, SpriteEffects.None,0f);
+            Vector2 center = position + labelSize / 2f;
+
+            float iconScale = 5f;
+            int iconWidth = (int)(house.Width * iconScale);
+            int iconHeight = (int)(house.Height * iconScale);
+
+            Rectangle houseBounds = new Rectangle(
+                (int)(center.X - iconWidth / 2f),
+                (int)(center.Y - iconHeight / 2f),
+                iconWidth,
+                iconHeight);
+
+            Color houseColor = unlocked ? Color.LightGreen : Color.Gray;
+            Color labelColor = unlocked ? Color.LightGreen : Color.Gray;
+
+
+            if (i == _selectedIndex)
+            {
+                houseColor = Color.Gold;
+                labelColor = Color.Gold;
+            }
+
+            spriteBatch.Draw(house, houseBounds, houseColor);
+            
+            Vector2 labelPosition = new Vector2(
+                center.X - labelSize.X / 2f,
+                houseBounds.Top - labelSize.Y + 20f);
+
+            
+            spriteBatch.DrawString(
+                _font, label, labelPosition + Vector2.One, Color.Black,
+                0f, Vector2.Zero, labelScale, SpriteEffects.None, 0f);
+
+            spriteBatch.DrawString(
+                _font, label, labelPosition, labelColor,
+                0f, Vector2.Zero, labelScale, SpriteEffects.None, 0f);
         }
+    }
+    
+    private void MoveSelection(int direction)
+    {
+        _selectedIndex = (_selectedIndex + direction + _parts.Length) % _parts.Length;
     }
 
     public void Exit() { }
