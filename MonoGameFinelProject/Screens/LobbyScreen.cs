@@ -12,30 +12,33 @@ public sealed class LobbyScreen : IGameScreen
     private readonly int _lobbyNumber;
     private LevelManager _levelManager;
     private Player _player;
+    private readonly PlayerInventory _inventory;
     private KingNpc _king;
     private readonly SpriteFont _font;
     private readonly CampaignProgress _campaignProgress;
     private readonly System.Action<LevelPartId> _onStartPart;
 
-    public LobbyScreen(ScreenManager screenManager,SpriteFont font, CampaignProgress campaignProgress, System.Action<LevelPartId> onStartPart, int lobbyNumber = 1)
+    public LobbyScreen(ScreenManager screenManager,SpriteFont font, CampaignProgress campaignProgress, System.Action<LevelPartId> onStartPart,PlayerInventory inventory ,int lobbyNumber = 1)
     {
         _screenManager = screenManager;
         _font = font;
         _campaignProgress = campaignProgress;
         _onStartPart = onStartPart;
         _lobbyNumber = lobbyNumber;
+        _inventory = inventory;
     }
     
     public void Enter()
     {
-        _lobbyDefinition = _lobbyNumber == 1
-            ? LobbyLevelDefinition.Create()
-            : Lobby2Definition.Create();
+        _lobbyDefinition = LobbyCatalog.Create(_lobbyNumber);
 
         SceneManager.Clear();
 
         foreach (ParallaxDefinition layer in _lobbyDefinition.ParallaxLayers)
         {
+            if (layer.Placement != ParallaxPlacement.Background)
+                continue;
+            
             SceneManager.Add(new ParallaxLayer(
                 layer.SpriteName,
                 layer.Y,
@@ -59,7 +62,8 @@ public sealed class LobbyScreen : IGameScreen
         };
         SceneManager.Add(floorCollider);
 
-        _player = SceneManager.Create<Player>();
+        _player = new Player(_inventory);
+        SceneManager.Add(_player);
         _player.CreateCollider();
         _player._transform._position = new Vector2(_lobbyDefinition.PlayerLocalX, 500);
         _king = new KingNpc(_player, new Vector2(_lobbyDefinition.GoodKingLocalX + 50, _lobbyDefinition.GroundY + 60));
@@ -68,8 +72,6 @@ public sealed class LobbyScreen : IGameScreen
         _levelManager = new LevelManager();
         _levelManager.AddSection(new LevelSection(0, _lobbyDefinition.WorldWidth));
         
-        if (_lobbyNumber == 2)
-        {
             var section = new LevelSection(
                 0, _lobbyDefinition.WorldWidth);
 
@@ -93,8 +95,20 @@ public sealed class LobbyScreen : IGameScreen
 
             _player.MerchantShop = shops;
             SceneManager.Add(shops);
-        }
-        
+            
+            foreach (ParallaxDefinition layer in _lobbyDefinition.ParallaxLayers)
+            {
+                if (layer.Placement != ParallaxPlacement.Foreground)
+                    continue;
+
+                SceneManager.Add(new ParallaxLayer(
+                    layer.SpriteName,
+                    layer.Y,
+                    layer.Scale,
+                    layer.Parallax,
+                    layer.BottomY));
+            }
+            
         var kingMenu = new KingInteractionMenu(_king, _player, _font, _lobbyDefinition.WorldWidth);
         _player.KingMenu = kingMenu;
         SceneManager.Add(kingMenu);

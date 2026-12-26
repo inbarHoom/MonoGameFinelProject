@@ -32,6 +32,7 @@ public class Game1 : Game
     private float LevelWidth => _activeLevelDefinition.WorldWidth;
     
     private Player _player;
+    private PlayerInventory _playerInventory = new();
     private int _currentLobbyNumber = 1;
     private  LevelManager _levelManager = new();
     private readonly List<MerchantSiteInfo> _merchantSites = new();
@@ -218,15 +219,34 @@ public class Game1 : Game
         SpriteManager.AddSprite("KnightRun", "SpriteSheets/Knight/Run" , 1 ,8);
         SpriteManager.AddSprite("KnightHit", "SpriteSheets/Knight/Take Hit" , 1 ,4);
         
-       // Terrain
+// Terrain
+    //Biome 1       
        SpriteManager.AddSprite("TerrainSky", "Terrain/sky");
        SpriteManager.AddSprite("TerrainHills", "Terrain/Hills");
        SpriteManager.AddSprite("TerrainBackgroundTrees", "Terrain/tree_cluster_background1");
        SpriteManager.AddSprite("TerrainGround", "Terrain/Ground");
        SpriteManager.AddSprite("TerrainMidgroundTree", "Terrain/tree_cluster_midground1");
        SpriteManager.AddSprite("TerrainForegroundTrees", "Terrain/tree_cluster_foreground1");
-       SpriteManager.AddSprite("TerrainForegroundFoliage", "Terrain/foliage_cluster_foreground1");
-       
+       SpriteManager.AddSprite("TerrainForegroundFoliage", "Terrain/foliage_cluster_foreground1"); 
+    // Biome 2
+    SpriteManager.AddSprite("B2Sky", "Terrain/Biome2/sky");
+    SpriteManager.AddSprite("B2Mountains", "Terrain/Biome2/mountains");
+    SpriteManager.AddSprite("B2Middle", "Terrain/Biome2/middleground");
+    SpriteManager.AddSprite("B2Foreground1", "Terrain/Biome2/foreground_1");
+    SpriteManager.AddSprite("B2Foreground2", "Terrain/Biome2/foreground_2");
+    SpriteManager.AddSprite("B2Dust", "Terrain/Biome2/dust_cloud");
+    SpriteManager.AddSprite("B2Particles", "Terrain/Biome2/particles");
+
+    // Biome 3
+    SpriteManager.AddSprite("B3Sky", "Terrain/Biome3/sky");
+    SpriteManager.AddSprite("B3BackgroundMountains", "Terrain/Biome3/bg_mountains");
+    SpriteManager.AddSprite("B3Mountains", "Terrain/Biome3/mountains");
+    SpriteManager.AddSprite("B3Middle", "Terrain/Biome3/midground");
+    SpriteManager.AddSprite("B3Foreground1", "Terrain/Biome3/foreground_1");
+    SpriteManager.AddSprite("B3Foreground2", "Terrain/Biome3/foreground_2");
+    SpriteManager.AddSprite("B3SnowCloud", "Terrain/Biome3/snow_cloud");
+    SpriteManager.AddSprite("B3Snowflakes", "Terrain/Biome3/snowflakes");
+    
        SpriteManager.AddSprite("Campfire", "SpriteSheets/Decoration/Campfire sheet", 8, 5);
        SpriteManager.AddSprite("CampfireWithFood", "SpriteSheets/Decoration/Campfire with food sheet", 8, 5);
        SpriteManager.AddSprite("SmallTent", "SpriteSheets/Decoration/Small Tent");
@@ -273,7 +293,8 @@ public class Game1 : Game
         };
         SceneManager.Add(floorCollider);
         
-        _player = SceneManager.Create<Player>();
+        _player = new Player(_playerInventory);
+        SceneManager.Add(_player);
         _player.CreateCollider();
         _player._transform._position = new Vector2(180, 500);
        
@@ -537,9 +558,10 @@ public class Game1 : Game
        _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont, 
            onPlay: () =>
            {
-               OpenLobby(1);
-               // _currentScreen = GameScreen.Lobby;
-               // _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress, StartPart));
+               _playerInventory = new PlayerInventory();
+                OpenLobby(1);
+            
+             
            },
            onSettings: () =>
            {
@@ -717,9 +739,9 @@ public class Game1 : Game
         _screenManager.ChangeScreen(new MainMenuScreen(dungeonFont,
             onPlay: () =>
             {
+                _playerInventory = new PlayerInventory();
                 OpenLobby(1);
-                // _currentScreen = GameScreen.Lobby;
-                // _screenManager.ChangeScreen(new LobbyScreen(_screenManager,dungeonFont, _campaignProgress, StartPart));
+              
             },
             onSettings: () =>
             {
@@ -738,26 +760,38 @@ public class Game1 : Game
             dungeonFont,
             _campaignProgress,
             StartPart,
+            _playerInventory,
             number));
     }
     private void CompletePart(LevelPartId part)
     {
         bool firstClear = _campaignProgress.MarkCompleted(part);
 
-        if (firstClear && part == LevelPartId.Part1A)
+        if (!firstClear)
         {
-            OpenLobby(2);
+            OpenLobby(_currentLobbyNumber);
             return;
         }
+        int nextLobby = part switch
+        {
+            LevelPartId.Part1A => 2,
+            LevelPartId.Part1B => 3,
+            LevelPartId.Part2A => 4,
+            LevelPartId.Part2B => 5,
+            LevelPartId.Part3A => 6,
+            LevelPartId.Part3B => 7,
 
-        OpenLobby(_currentLobbyNumber);
+            _ => throw new System.ArgumentOutOfRangeException(
+                nameof(part))
+        };
+        OpenLobby(nextLobby);
     }
     private void StartPart(LevelPartId part)
     {
         _currentScreen = GameScreen.Playing;
 
         _screenManager.ChangeScreen(
-            new GameplayScreen(part, dungeonFont,CompletePart));
+            new GameplayScreen(part, dungeonFont,CompletePart, _playerInventory));
     }
     
     private void OpenPauseMenu()

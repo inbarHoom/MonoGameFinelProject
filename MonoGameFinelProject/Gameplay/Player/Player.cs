@@ -72,7 +72,7 @@ public class Player : Animation, IDamagable, IHealable
     public float MaxStamina => StaminaCapacity;
     private float staminaRegenTimer;
     // inventory
-    private readonly PlayerInventory _inventory = new();
+    private readonly PlayerInventory _inventory;
     public PlayerInventory Inventory => _inventory;
     public MerchantShopSystem MerchantShop { get; set; }
     // key prompt
@@ -85,8 +85,9 @@ public class Player : Animation, IDamagable, IHealable
     
     public KingInteractionMenu KingMenu { get; set; }
     
-    public Player() : base(Idle)
+    public Player(PlayerInventory inventory) : base(Idle)
     {
+        _inventory = inventory;
         _transform._position = new Vector2(100, 500);
         _transform._rotation = 0;
         _transform._scale = Vector2.One * 1.5f;

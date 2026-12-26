@@ -49,6 +49,19 @@ public class InventorySlotUI : IDrawable, IUpdatable
             _color = Color.White,
             _text = ""
         };
+        
+        foreach (var entry in player.Inventory.Items)
+        {
+            if (entry.Key != "Gold_Coins" && entry.Value > 0)
+                itemIdsInOrder.Add(entry.Key);
+        }
+
+        if (itemIdsInOrder.Count > 0)
+        {
+            selectedIndex = 0;
+            RefreshDisplayedItem(itemIdsInOrder[0]);
+        }
+        
         player.ItemPickedUp += OnPlayerPickedUpItem;
         player.InventoryCycled += OnInventoryCycled;
     }

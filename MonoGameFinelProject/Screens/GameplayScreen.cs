@@ -14,17 +14,19 @@ public class GameplayScreen : IGameScreen
 
     private LevelManager _levelManager;
     private Player _player;
+    private readonly PlayerInventory _inventory;
     private MerchantShopSystem _merchantShop;
     private readonly SpriteFont _font;
    
     private bool _hasFinished;
     private readonly Action<LevelPartId> _onLevelComplete;
 
-    public GameplayScreen(LevelPartId part, SpriteFont font, Action<LevelPartId> onLevelComplete)
+    public GameplayScreen(LevelPartId part, SpriteFont font, Action<LevelPartId> onLevelComplete, PlayerInventory inventory)
     {
         _part = part;
         _font = font;
         _onLevelComplete = onLevelComplete;
+        _inventory =  inventory;
     }
 
     
@@ -74,7 +76,8 @@ public class GameplayScreen : IGameScreen
             out var merchantSites);
 
         // Player
-        _player = SceneManager.Create<Player>();
+        _player = new Player(_inventory);
+        SceneManager.Add(_player);
         _player.CreateCollider();
 
         _player._transform._position = new Vector2(
